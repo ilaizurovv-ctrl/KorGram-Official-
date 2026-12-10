@@ -9,12 +9,36 @@
 :root{color-scheme:dark;--bg:#090d18;--line:#24324a;--muted:#a9b7cc;--a:#65e0c1}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 0%,#1b3150 0,transparent 42%),var(--bg);color:#f4f7ff;font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
 a{color:inherit}.wrap{max-width:1120px;margin:auto;padding:0 24px}.nav{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}.brand{font-size:23px;font-weight:850;letter-spacing:-1px}.brand i{font-style:normal;color:var(--a)}.nav a{color:var(--muted);text-decoration:none}.hero{padding:105px 0 90px;display:grid;grid-template-columns:1.15fr .85fr;gap:50px;align-items:center}.eyebrow{color:var(--a);font-weight:750;letter-spacing:2px;text-transform:uppercase;font-size:12px}.hero h1{font-size:clamp(44px,7vw,76px);line-height:1.02;letter-spacing:-4px;margin:18px 0}.hero h1 span{background:linear-gradient(90deg,var(--a),#91a7ff);-webkit-background-clip:text;background-clip:text;color:transparent}.lead{font-size:19px;color:var(--muted);max-width:560px}.actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}.btn{display:inline-flex;padding:13px 20px;border-radius:13px;text-decoration:none;font-weight:750}.primary{background:linear-gradient(100deg,var(--a),#83b5ff);color:#07121b}.secondary{border:1px solid var(--line);background:#ffffff08}.orb{min-height:330px;border:1px solid #ffffff18;border-radius:32px;background:linear-gradient(145deg,#172943,#101728);display:grid;place-items:center;position:relative;overflow:hidden;box-shadow:0 30px 90px #0007}.orb:before,.orb:after{content:"";position:absolute;border-radius:50%;filter:blur(1px)}.orb:before{width:240px;height:240px;background:#65e0c122;top:-80px;right:-40px}.orb:after{width:190px;height:190px;background:#6d8cff2a;bottom:-80px;left:-30px}.logo-image{z-index:1;width:min(78%,280px);aspect-ratio:1;object-fit:cover;border-radius:28px;box-shadow:0 20px 70px #0008}.orb small{position:absolute;bottom:25px;color:#b9c8dc;letter-spacing:3px;font-size:11px}.section{padding:65px 0}.section h2{font-size:34px;letter-spacing:-1px;margin:0 0 12px}.sub{color:var(--muted);margin:0 0 28px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{padding:25px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#121d30,#0d1422)}.ico{font-size:25px}.card h3{margin:12px 0 6px}.card p{color:var(--muted);margin:0}.download{padding:36px;border:1px solid #65e0c144;border-radius:24px;background:linear-gradient(110deg,#142c35,#17213b);display:flex;justify-content:space-between;align-items:center;gap:25px}.download p{color:var(--muted);margin:5px 0 0}.foot{padding:35px 0;color:var(--muted);border-top:1px solid #ffffff12;margin-top:70px;font-size:14px}.foot a{color:var(--a);text-decoration:none}
+.menu-toggle{width:44px;height:44px;border:1px solid #ffffff20;border-radius:14px;background:#ffffff0b;color:#fff;font-size:23px;display:grid;place-items:center;cursor:pointer}
+.nav-left{display:flex;align-items:center;gap:15px}
+.menu-overlay{position:fixed;inset:0;background:#0009;z-index:20;opacity:0;visibility:hidden;transition:.25s}
+.side-menu{position:fixed;z-index:21;inset:0 auto 0 0;width:min(330px,86vw);padding:22px 18px;background:#17191f;border-right:1px solid #ffffff18;transform:translateX(-105%);transition:transform .28s ease;display:flex;flex-direction:column;box-shadow:20px 0 60px #0006}
+.menu-open .menu-overlay{opacity:1;visibility:visible}.menu-open .side-menu{transform:translateX(0)}
+.menu-head{display:flex;align-items:center;justify-content:space-between;padding:5px 5px 25px;font-size:20px;font-weight:800}
+.menu-close{border:0;background:#ffffff10;color:#fff;border-radius:12px;width:40px;height:40px;font-size:22px;cursor:pointer}
+.menu-links{display:grid;gap:8px}.menu-links a{padding:13px 14px;border-radius:12px;text-decoration:none;color:#eef2fa;display:flex;gap:14px;align-items:center;font-weight:650}
+.menu-links a:hover,.menu-links a.active{background:#ffffff18;color:var(--a)}
+.menu-links .mi{width:25px;text-align:center;font-size:20px}
+.menu-bottom{margin-top:auto;border-top:1px solid #ffffff20;padding:18px 10px 5px;color:var(--muted);font-size:14px}
+body.menu-open{overflow:hidden}
+@media(min-width:761px){.side-menu{width:350px}.menu-toggle:hover{border-color:var(--a)}}
 @media(max-width:760px){.hero{grid-template-columns:1fr;padding:70px 0}.orb{min-height:260px}.cards{grid-template-columns:1fr}.download{display:block}.download .btn{margin-top:20px}.hero h1{letter-spacing:-2px}}
 </style>
 </head>
 <body>
-<header class="wrap nav"><div class="brand">Kor<i>Gram</i></div><a href="https://t.me/korhoul" target="_blank" rel="noopener">Поддержка ↗</a></header>
-<main class="wrap">
+<header class="wrap nav"><div class="nav-left"><button class="menu-toggle" id="menuToggle" aria-label="Открыть меню" aria-expanded="false">☰</button><div class="brand">Kor<i>Gram</i></div></div><a href="https://t.me/korhoul" target="_blank" rel="noopener">Поддержка ↗</a></header>
+<div class="menu-overlay" id="menuOverlay"></div>
+<aside class="side-menu" id="sideMenu" aria-label="Главное меню" aria-hidden="true">
+  <div class="menu-head"><span>Kor<i style="color:var(--a)">Gram</i></span><button class="menu-close" id="menuClose" aria-label="Закрыть меню">×</button></div>
+  <nav class="menu-links">
+    <a href="#top" class="active"><span class="mi">⌂</span>Главная</a>
+    <a href="#features"><span class="mi">✧</span>Возможности</a>
+    <a href="#download"><span class="mi">⇩</span>Скачать приложение</a>
+    <a href="https://t.me/korhoul" target="_blank" rel="noopener"><span class="mi">➤</span>Поддержка</a>
+  </nav>
+  <div class="menu-bottom">KorGram · Официальный сайт</div>
+</aside>
+<main class="wrap" id="top">
 <section class="hero"><div><div class="eyebrow">Мессенджер для Android</div><h1>Общение<br><span>в своём ритме.</span></h1><p class="lead">KorGram — пространство для повседневного общения. Удобный Android-мессенджер с собственным стилем и фокусом на простом взаимодействии.</p><div class="actions"><a class="btn primary" href="#download">Скачать KorGram</a><a class="btn secondary" href="https://t.me/korhoul" target="_blank" rel="noopener">Связаться с нами</a></div></div><div class="orb" aria-label="Официальный логотип KorGram"><img class="logo-image" src="data:image/webp;base64,UklGRiQ1AABXRUJQVlA4IBg1AACQjgCdASrAAMAAPoU0k0mlIyGhPb6PMKAQ
 iWwAnTK0AwfieYxW38R/av2j7Qea/rnyqeof+993XzF/1X7Oe5b9DfsX8AX6
 2/sR7kPR//fv+96kP2/9Z30k/5L1Ff7T/rOs79Bfy8fZe/uH/i9Lz//+wB//
@@ -319,7 +343,7 @@ kgWpcSmMxq1tBAE+4M1uSUFBhLaNjmFkDieHgGb0hqVgkS4p7i8vcG+y3v6z
 Ez7yKpiCNtyyZ9/bA/ULTQSIria1y5KLEpn+MUQUBgV4q8iPnWRS0pCqT0U3
 9HHulzca+J2rLExYk9soWF0wuEQAAA==
 " alt="Логотип KorGram"><small>CONNECT · SHARE · CHAT</small></div></section>
-<section class="section"><h2>Всё важное — в одном месте</h2><p class="sub">KorGram создан, чтобы оставаться на связи было просто.</p><div class="cards">
+<section class="section" id="features"><h2>Всё важное — в одном месте</h2><p class="sub">KorGram создан, чтобы оставаться на связи было просто.</p><div class="cards">
 <article class="card"><div class="ico">✦</div><h3>Свой характер</h3><p>Самостоятельный визуальный стиль и узнаваемый бренд KorGram.</p></article>
 <article class="card"><div class="ico">◉</div><h3>Для Android</h3><p>Приложение разработано для устройств на платформе Android.</p></article>
 <article class="card"><div class="ico">↗</div><h3>Поддержка</h3><p>Можно связаться с командой KorGram через Telegram.</p></article>
@@ -327,5 +351,12 @@ Ez7yKpiCNtyyZ9/bA/ULTQSIria1y5KLEpn+MUQUBgV4q8iPnWRS0pCqT0U3
 <section class="section" id="download"><div class="download"><div><div class="eyebrow">KorGram для Android</div><h2>Будьте на связи</h2><p>Ссылка на установочный APK будет добавлена после публикации файла.</p></div><a class="btn primary" href="https://t.me/korhoul" target="_blank" rel="noopener">Получить информацию</a></div></section>
 </main>
 <footer class="wrap foot">© <span id="year"></span> KorGram. Официальная страница проекта. · <a href="https://t.me/korhoul" target="_blank" rel="noopener">@korhoul</a></footer>
-<script>document.getElementById('year').textContent=new Date().getFullYear()</script>
+<script>
+document.getElementById('year').textContent=new Date().getFullYear();
+const menuToggle=document.getElementById('menuToggle'),menuClose=document.getElementById('menuClose'),menuOverlay=document.getElementById('menuOverlay'),sideMenu=document.getElementById('sideMenu');
+function setMenu(open){document.body.classList.toggle('menu-open',open);menuToggle.setAttribute('aria-expanded',String(open));sideMenu.setAttribute('aria-hidden',String(!open));}
+menuToggle.addEventListener('click',()=>setMenu(true));menuClose.addEventListener('click',()=>setMenu(false));menuOverlay.addEventListener('click',()=>setMenu(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
+document.querySelectorAll('.menu-links a').forEach(link=>link.addEventListener('click',()=>{document.querySelectorAll('.menu-links a').forEach(a=>a.classList.remove('active'));link.classList.add('active');setMenu(false)}));
+</script>
 </body></html>
