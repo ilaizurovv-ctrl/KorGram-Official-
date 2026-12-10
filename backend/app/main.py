@@ -8,6 +8,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import parse_qsl
+from urllib.request import Request, urlopen
 
 from fastapi import Depends, FastAPI, Header, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -18,6 +19,8 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sess
 
 BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./korgram.db")
+MINI_APP_URL = os.getenv("TELEGRAM_MINI_APP_URL", "https://korgram-nft-api.onrender.com/miniapp/")
+MENU_BUTTON_TEXT = os.getenv("TELEGRAM_MENU_BUTTON_TEXT", "Открыть KorGram")
 if DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql+psycopg://", 1)
 elif DATABASE_URL.startswith("postgresql://"):
@@ -75,6 +78,50 @@ class PaymentRecord(Base):
     total_amount: Mapped[int] = mapped_column(Integer)
     status: Mapped[str] = mapped_column(String(20), default="received")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+def configure_telegram_menu_button() -> None:
+    if not BOT_TOKEN:
+        print("Telegram Mini App menu button skipped: TELEGRAM_BOT_TOKEN is not configured")
+        return
+
+    api_url = f"https://api.telegram.org/bot{BOT_TOKEN}/"
+    payload = json.dumps({
+        "menu_button": {
+            "type": "web_app",
+            "text": MENU_BUTTON_TEXT,
+            "web_app": {"url": MINI_APP_URL},
+        }
+    }).encode("utf-8")
+    request = Request(
+        api_url + "setChatMenuButton",
+        data=payload,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urlopen(request, timeout=15) as response:
+            result = json.loads(response.read().decode("utf-8"))
+        if not result.get("ok") or result.get("result") is not True:
+            print("Telegram Mini App menu button setup failed: Telegram API returned an unsuccessful response")
+            return
+
+        verify_request = Request(api_url + "getChatMenuButton", method="GET")
+        with urlopen(verify_request, timeout=15) as response:
+            verification = json.loads(response.read().decode("utf-8"))
+        button = verification.get("result", {})
+        if (
+            verification.get("ok")
+            and button.get("type") == "web_app"
+            and button.get("text") == MENU_BUTTON_TEXT
+            and button.get("web_app", {}).get("url") == MINI_APP_URL
+        ):
+            print("Telegram Mini App menu button configured and verified")
+        else:
+            print("Telegram Mini App menu button setup returned success but verification did not match")
+    except Exception as exc:
+        # Never log the request URL: it contains the bot token.
+        print(f"Telegram Mini App menu button setup failed: {type(exc).__name__}")
 
 
 def get_db():
@@ -154,6 +201,7 @@ if allowed_origins:
 @app.on_event("startup")
 def startup() -> None:
     Base.metadata.create_all(bind=engine)
+    configure_telegram_menu_button()
 
 
 @app.get("/api/health")
