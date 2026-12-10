@@ -121,7 +121,17 @@ def configure_telegram_menu_button() -> None:
             print("Telegram Mini App menu button setup returned success but verification did not match")
     except Exception as exc:
         # Never log the request URL: it contains the bot token.
-        print(f"Telegram Mini App menu button setup failed: {type(exc).__name__}")
+        # Telegram's HTTP error body contains a safe diagnostic description, not the bot token.
+        from urllib.error import HTTPError
+        if isinstance(exc, HTTPError):
+            try:
+                error_body = json.loads(exc.read().decode("utf-8"))
+                description = str(error_body.get("description", "no description"))[:300]
+            except Exception:
+                description = "unreadable Telegram error response"
+            print(f"Telegram Mini App menu button setup failed: HTTP {exc.code}: {description}")
+        else:
+            print(f"Telegram Mini App menu button setup failed: {type(exc).__name__}: {str(exc)[:200]}")
 
 
 def get_db():
