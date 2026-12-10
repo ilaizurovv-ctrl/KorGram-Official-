@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: korgram-nft-api
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DATABASE_URL
+        fromDatabase:
+          name: korgram-nft-db
+          property: connectionString
+
+databases:
+  - name: korgram-nft-db
+    databaseName: korgram_nft
+    user: korgram_nft
+    plan: free
+    region: frankfurt
