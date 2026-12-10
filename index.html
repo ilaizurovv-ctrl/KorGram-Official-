@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090d18">
+<meta name="theme-color" content="#07130f">
 <meta name="description" content="KorGram — современный Android-мессенджер для общения без лишнего.">
 <title>KorGram — общение в своём ритме</title>
 <style>
@@ -26,6 +26,46 @@ a{color:inherit}.wrap{max-width:1120px;margin:auto;padding:0 24px}.nav{height:82
 body.menu-open{overflow:hidden}
 @media(min-width:761px){.side-menu{width:350px}.menu-toggle:hover{border-color:var(--a)}}
 @media(max-width:760px){.hero{grid-template-columns:1fr;padding:70px 0}.orb{min-height:260px}.cards{grid-template-columns:1fr}.download{display:block}.download .btn{margin-top:20px}.partner{display:block}.partner .btn{margin-top:20px}.hero h1{letter-spacing:-2px}}
+
+/* Новогодняя тема KorGram */
+:root{color-scheme:dark;--bg:#07130f;--line:#315443;--muted:#c0d2c8;--a:#f2cf75}
+body{background:radial-gradient(ellipse at 12% 0%,#174b35 0,transparent 38%),radial-gradient(ellipse at 88% 8%,#5a1828 0,transparent 34%),linear-gradient(180deg,#07130f 0%,#0b1714 52%,#101a16 100%);color:#fffaf0}
+body:before{content:"❄      ✦        ❄           ✧       ❄       ✦       ❄";position:fixed;inset:0 0 auto;height:100vh;pointer-events:none;z-index:0;color:#e8f4ed;opacity:.13;font-size:clamp(18px,3vw,32px);letter-spacing:clamp(14px,4vw,48px);line-height:2.8;background:linear-gradient(180deg,#d9eee711,transparent 65%);text-shadow:0 0 14px #d7fff0}
+body>*{position:relative;z-index:1}
+.nav{border-bottom-color:#d6bd7330}
+.brand i,.menu-head i{color:#e6c46c!important}
+.nav>a{color:#e5d7b6}
+.eyebrow{color:#e9c66c}
+.hero h1 span{background:linear-gradient(90deg,#f4d77e,#e9f4e9 48%,#d87b83);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead,.sub,.card p,.partner p,.download p,.store-summary{color:#c0d2c8}
+.btn{transition:transform .18s ease,filter .18s ease}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.primary{background:linear-gradient(110deg,#b52e43,#d8a94e);color:#fffaf0;box-shadow:0 8px 24px #a51e3430}
+.secondary{border:1px solid #d6bd7355;background:#ffffff0b;color:#f6e8c7}
+.orb{border:1px solid #d6bd7350;background:radial-gradient(circle at 50% 20%,#25583e,#142b24 55%,#311722);box-shadow:0 30px 90px #0009,0 0 45px #c79b4b12}
+.orb:before{background:#e2c36b24}.orb:after{background:#b42d4329}
+.orb small{color:#e7d8b8}
+.section h2{color:#fff4dc}
+.card{border:1px solid #c9a95a55;background:linear-gradient(145deg,#173b2d,#10251f 62%,#291923);box-shadow:0 14px 35px #0003}
+.card h3{color:#f5dfaa}
+.partner{border:1px solid #d4b35a77;background:radial-gradient(circle at 90% 10%,#c13c4a2b,transparent 38%),linear-gradient(110deg,#3b1724,#173c2c 80%);box-shadow:0 18px 48px #0004}
+.reward-wrap{border-color:#d6bd7355;background:#06150f77}
+.reward-toggle{color:#f0d17b}
+.reward-table th{color:#f0d17b}
+.reward-table td:last-child{color:#fff0d0}
+.compact-toggle{border-color:#d6bd7355;background:linear-gradient(90deg,#6e1d2d88,#17452f99);color:#fff4dc}
+.compact-toggle span:last-child{color:#f0d17b}
+.store-head{border-color:#d6bd7377!important;background:radial-gradient(circle at 90% 10%,#c13c4a35,transparent 38%),linear-gradient(110deg,#153b2b,#3a1926)!important;box-shadow:0 18px 48px #0004}
+.store-head .rate{color:#f2d47c}
+.download{border-color:#d6bd7377;background:radial-gradient(circle at 90% 10%,#b52e432b,transparent 40%),linear-gradient(110deg,#173d2d,#3b1927);box-shadow:0 18px 48px #0004}
+.foot{border-top-color:#d6bd7330;color:#b9cbbf}.foot a{color:#f0d17b}
+.menu-toggle{border-color:#d6bd7355;background:#ffffff0c;color:#f8e9c7}
+.side-menu{background:linear-gradient(180deg,#142c22,#21151d);border-right-color:#d6bd7340}
+.menu-links a:hover,.menu-links a.active{background:#e8c66b18;color:#f0d17b}
+.menu-close{background:#ffffff12;color:#fff4dc}
+.menu-bottom{border-top-color:#d6bd7330;color:#c0d2c8}
+@media(max-width:760px){.hero{padding:65px 0}.orb{min-height:250px}}
+
 </style>
 </head>
 <body>
