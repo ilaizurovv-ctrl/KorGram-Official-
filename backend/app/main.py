@@ -62,7 +62,7 @@ class UpgradeAttempt(Base):
     chance_bps: Mapped[int] = mapped_column(Integer)
     outcome: Mapped[str] = mapped_column(String(16))
     idempotency_key: Mapped[str] = mapped_column(String(96), unique=True)
-    created_at: Mapped[object] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class PaymentRecord(Base):
@@ -74,7 +74,7 @@ class PaymentRecord(Base):
     currency: Mapped[str] = mapped_column(String(8))
     total_amount: Mapped[int] = mapped_column(Integer)
     status: Mapped[str] = mapped_column(String(20), default="received")
-    created_at: Mapped[object] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 def get_db():
