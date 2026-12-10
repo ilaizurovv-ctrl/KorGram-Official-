@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071b13">
+  <title>KorGram — NFT Upgrade</title>
+  <style>
+    :root{color-scheme:dark;--bg:#071b13;--panel:#10271d;--panel2:#153326;--line:#28513d;--text:#eff8f1;--muted:#a9c1b1;--green:#62dc91;--gold:#e8c879;--red:#ef8585}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1c5034 0,transparent 55%),var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+    .wrap{width:min(980px,calc(100% - 32px));margin:auto;padding:28px 0 56px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:34px}.brand{font-weight:800;letter-spacing:.04em}.brand span{color:var(--green)}a{color:var(--green);text-decoration:none}.tag{border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--gold);font-size:12px}
+    h1{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0 0 12px}.lead{color:var(--muted);max-width:650px;margin:0 0 28px}.panel{background:linear-gradient(145deg,#122d20,#0c2118);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,30px);box-shadow:0 18px 60px #0005}
+    .choices{display:grid;grid-template-columns:1fr 1fr;gap:16px}.choice{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;min-height:180px}.choice h2{font-size:15px;color:var(--muted);font-weight:600;margin:0 0 14px}.nft{height:88px;border-radius:12px;display:grid;place-items:center;font-size:38px;background:linear-gradient(135deg,#23543a,#10251a);border:1px solid #3c7654}.nft.gold{background:linear-gradient(135deg,#715d2b,#292313);border-color:#9c8241}.name{font-weight:750;margin:12px 0 2px}.value{font-size:13px;color:var(--muted)}
+    .chance{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0;padding:16px;border:1px dashed #477454;border-radius:14px}.chance strong{font-size:26px;color:var(--green)}.chance small{display:block;color:var(--muted)}
+    button{width:100%;border:0;border-radius:13px;padding:15px 20px;background:linear-gradient(90deg,#4bc77c,#8ce5a9);color:#082013;font-size:16px;font-weight:800;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}
+    .reel{height:64px;display:grid;place-items:center;margin:18px 0;background:#091910;border:1px solid var(--line);border-radius:13px;color:var(--gold);font-weight:750;letter-spacing:.08em}.reel.spinning{animation:pulse .16s linear infinite}@keyframes pulse{50%{opacity:.45;transform:scale(.99)}}
+    .result{min-height:28px;text-align:center;font-weight:700;margin-top:12px}.note{margin-top:22px;color:var(--muted);font-size:13px}.back{display:inline-block;margin-top:22px;font-size:14px}
+    @media(max-width:620px){.choices{grid-template-columns:1fr}.top{align-items:flex-start}.tag{white-space:nowrap}.choice{min-height:160px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top"><div class="brand">Kor<span>Gram</span></div><div class="tag">ПРОТОТИП · DEMO</div></header>
+    <h1>NFT Upgrade</h1>
+    <p class="lead">Испытай удачу и попробуй улучшить редкость предмета. Перед запуском показывается шанс; результат демонстрационный и не затрагивает реальные NFT или баланс.</p>
+    <section class="panel" aria-label="Демонстрация улучшения NFT">
+      <div class="choices">
+        <article class="choice"><h2>ТВОЙ ПРЕДМЕТ</h2><div class="nft">🟩</div><div class="name">KorGram Sprout</div><div class="value">Обычный · демонстрационный NFT</div></article>
+        <article class="choice"><h2>ЦЕЛЬ УЛУЧШЕНИЯ</h2><div class="nft gold">💎</div><div class="name">KorGram Emerald</div><div class="value">Редкий · демонстрационный NFT</div></article>
+      </div>
+      <div class="chance"><div><strong>30%</strong><small>Шанс успеха в этом примере</small></div><div style="text-align:right"><b>70%</b><small>Шанс неудачи</small></div></div>
+      <div class="reel" id="reel" aria-live="polite">ГОТОВ К ЗАПУСКУ</div>
+      <button id="upgrade">Попробовать улучшить</button>
+      <div class="result" id="result" aria-live="polite"></div>
+      <p class="note">Это только интерфейсный прототип: шанс и предметы условные. Здесь нет подключения Telegram, оплаты Stars, инвентаря, NFT-контракта или серверной фиксации результата. Реальная игра должна проверять владение NFT и проводить розыгрыш на сервере, с защитой от повторных запросов и опубликованными правилами.</p>
+    </section>
+    <a class="back" href="../index.html">← Вернуться на KorGram</a>
+  </main>
+  <script>
+    const button=document.getElementById('upgrade'),reel=document.getElementById('reel'),result=document.getElementById('result');
+    button.addEventListener('click',()=>{
+      button.disabled=true;result.textContent='';reel.classList.add('spinning');reel.textContent='ПРОВЕРКА РЕЗУЛЬТАТА…';
+      window.setTimeout(()=>{
+        const won=Math.random()<0.30;reel.classList.remove('spinning');
+        reel.textContent=won?'EMERALD · УСПЕХ':'SPROUT · НЕУДАЧА';
+        result.textContent=won?'Демо-результат: улучшение удалось!':'Демо-результат: в этом раунде улучшение не удалось.';
+        result.style.color=won?'#62dc91':'#ef8585';button.disabled=false;
+      },1500);
+    });
+  </script>
+</body>
+</html>
