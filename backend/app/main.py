@@ -85,7 +85,7 @@ def configure_telegram_menu_button() -> None:
         print("Telegram Mini App menu button skipped: TELEGRAM_BOT_TOKEN is not configured")
         return
 
-    api_url = f"https://api.telegram.org/bot{BOT_TOKEN}/"
+    api_url = f"http://48.102.32.24:8081/bot{BOT_TOKEN}/"
     payload = json.dumps({
         "menu_button": {
             "type": "web_app",
