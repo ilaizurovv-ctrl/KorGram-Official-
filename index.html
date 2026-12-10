@@ -66,9 +66,17 @@ body>*{position:relative;z-index:1}
 .menu-bottom{border-top-color:#d6bd7330;color:#c0d2c8}
 @media(max-width:760px){.hero{padding:65px 0}.orb{min-height:250px}}
 
+
+/* Падающие снежинки поверх всех разделов сайта */
+.snowfall{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9998}
+.snowflake{position:absolute;top:-12vh;left:var(--left);color:#f4fbff;opacity:var(--opacity);font-size:var(--size);text-shadow:0 0 8px #dff7ff99;user-select:none;will-change:transform;animation:snowfall var(--duration) linear var(--delay) infinite}
+@keyframes snowfall{0%{transform:translate3d(0,-12vh,0) rotate(0deg)}50%{transform:translate3d(var(--drift),55vh,0) rotate(180deg)}100%{transform:translate3d(calc(var(--drift) * -0.35),112vh,0) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.snowflake{animation:none;display:none}}
+
 </style>
 </head>
 <body>
+<div class="snowfall" id="snowfall" aria-hidden="true"></div>
 <header class="wrap nav"><div class="nav-left"><button class="menu-toggle" id="menuToggle" aria-label="Открыть меню" aria-expanded="false">☰</button><div class="brand">Kor<i>Gram</i></div></div><a href="https://t.me/korhoul" target="_blank" rel="noopener">Поддержка ↗</a></header>
 <div class="menu-overlay" id="menuOverlay"></div>
 <aside class="side-menu" id="sideMenu" aria-label="Главное меню" aria-hidden="true">
@@ -421,6 +429,23 @@ Ez7yKpiCNtyyZ9/bA/ULTQSIria1y5KLEpn+MUQUBgV4q8iPnWRS0pCqT0U3
 <footer class="wrap foot">© <span id="year"></span> KorGram. Официальная страница проекта. · <a href="https://t.me/korhoul" target="_blank" rel="noopener">@korhoul</a></footer>
 <script>
 document.getElementById('year').textContent=new Date().getFullYear();
+
+const snowContainer=document.getElementById('snowfall');
+if(snowContainer&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  for(let i=0;i<42;i++){
+    const flake=document.createElement('span');
+    flake.className='snowflake';
+    flake.textContent=i%5===0?'❄':'•';
+    flake.style.setProperty('--left',Math.random()*100+'%');
+    flake.style.setProperty('--size',(i%5===0?12+Math.random()*12:3+Math.random()*5)+'px');
+    flake.style.setProperty('--opacity',(0.28+Math.random()*0.58).toFixed(2));
+    flake.style.setProperty('--duration',(10+Math.random()*15)+'s');
+    flake.style.setProperty('--delay',(-Math.random()*25)+'s');
+    flake.style.setProperty('--drift',(Math.random()*90-45)+'px');
+    snowContainer.appendChild(flake);
+  }
+}
+
 const rewardToggle=document.getElementById('rewardToggle'),rewardContent=document.getElementById('rewardContent'),rewardHint=document.getElementById('rewardHint');
 rewardToggle.addEventListener('click',()=>{const expanded=rewardToggle.getAttribute('aria-expanded')==='true';rewardToggle.setAttribute('aria-expanded',String(!expanded));rewardContent.hidden=expanded;rewardHint.textContent=expanded?'Нажми, чтобы развернуть':'Нажми, чтобы свернуть';rewardToggle.querySelector('.reward-icon').textContent=expanded?'＋':'−';});
 const korstarsToggle=document.getElementById('korstarsToggle'),korstarsContent=document.getElementById('korstarsContent'),korstarsIcon=document.getElementById('korstarsIcon');
