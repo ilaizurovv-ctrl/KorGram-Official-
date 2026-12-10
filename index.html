@@ -68,10 +68,9 @@ body>*{position:relative;z-index:1}
 
 
 /* Падающие снежинки поверх всех разделов сайта */
-.snowfall{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9998}
-.snowflake{position:absolute;top:-12vh;left:var(--left);color:#f4fbff;opacity:var(--opacity);font-size:var(--size);text-shadow:0 0 8px #dff7ff99;user-select:none;will-change:transform;animation:snowfall var(--duration) linear var(--delay) infinite}
-@keyframes snowfall{0%{transform:translate3d(0,-12vh,0) rotate(0deg)}50%{transform:translate3d(var(--drift),55vh,0) rotate(180deg)}100%{transform:translate3d(calc(var(--drift) * -0.35),112vh,0) rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.snowflake{animation:none;display:none}}
+.snowfall{position:fixed!important;inset:0;overflow:hidden;pointer-events:none;z-index:99999!important}
+.snowflake{position:absolute;top:-12vh;left:var(--left);display:block;color:#fff;opacity:var(--opacity);font-size:var(--size);line-height:1;text-shadow:0 0 8px #dff7ff,0 0 14px #bdeaff;user-select:none;will-change:transform;animation:snowfall var(--duration) linear var(--delay) infinite}
+@keyframes snowfall{0%{transform:translate3d(0,-5vh,0) rotate(0deg)}50%{transform:translate3d(var(--drift),50vh,0) rotate(180deg)}100%{transform:translate3d(calc(var(--drift) * -0.35),115vh,0) rotate(360deg)}}
 
 </style>
 </head>
@@ -431,7 +430,7 @@ Ez7yKpiCNtyyZ9/bA/ULTQSIria1y5KLEpn+MUQUBgV4q8iPnWRS0pCqT0U3
 document.getElementById('year').textContent=new Date().getFullYear();
 
 const snowContainer=document.getElementById('snowfall');
-if(snowContainer&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+if(snowContainer){
   for(let i=0;i<42;i++){
     const flake=document.createElement('span');
     flake.className='snowflake';
