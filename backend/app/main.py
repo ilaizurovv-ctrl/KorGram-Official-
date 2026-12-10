@@ -5,6 +5,7 @@ import hmac
 import json
 import os
 import time
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import parse_qsl
 
@@ -37,7 +38,7 @@ class Player(Base):
     telegram_id: Mapped[int] = mapped_column(BigInteger, unique=True, index=True)
     username: Mapped[str | None] = mapped_column(String(64), nullable=True)
     first_name: Mapped[str] = mapped_column(String(128), default="")
-    created_at: Mapped[object] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class NFTAsset(Base):
@@ -90,13 +91,15 @@ def validate_telegram_init_data(raw: str, max_age_seconds: int = 86400) -> dict:
     if not raw or len(raw) > 16_384:
         raise HTTPException(status_code=401, detail="Missing or invalid Telegram init data")
 
-    pairs = parse_qsl(raw, keep_blank_values=True, strict_parsing=True)
+    try:
+        pairs = parse_qsl(raw, keep_blank_values=True, strict_parsing=True)
+    except ValueError:
+        raise HTTPException(status_code=401, detail="Malformed Telegram init data")
     data = dict(pairs)
     if len(data) != len(pairs) or "hash" not in data:
         raise HTTPException(status_code=401, detail="Malformed Telegram init data")
 
     received_hash = data.pop("hash")
-    data.pop("signature", None)
     check_string = "\n".join(f"{key}={value}" for key, value in sorted(data.items()))
     secret_key = hmac.new(b"WebAppData", BOT_TOKEN.encode(), hashlib.sha256).digest()
     calculated_hash = hmac.new(secret_key, check_string.encode(), hashlib.sha256).hexdigest()
