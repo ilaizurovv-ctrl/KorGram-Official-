@@ -1,0 +1,211 @@
+from __future__ import annotations
+
+import logging
+import os
+import random
+from datetime import datetime, timezone
+
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
+from telegram.ext import Application, CallbackQueryHandler, CommandHandler, ContextTypes
+
+from sqlalchemy import BigInteger, DateTime, Integer, String, create_engine, select
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+log = logging.getLogger("korgram-bot")
+
+TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./korgram-bot-demo.db")
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql+psycopg://", 1)
+elif DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg://", 1)
+
+engine = create_engine(
+    DATABASE_URL,
+    pool_pre_ping=True,
+    connect_args={"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {},
+)
+Session = sessionmaker(bind=engine, expire_on_commit=False)
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class Player(Base):
+    __tablename__ = "bot_demo_players"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    telegram_id: Mapped[int] = mapped_column(BigInteger, unique=True, index=True)
+    username: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    balance: Mapped[int] = mapped_column(Integer, default=1000)
+
+
+class Item(Base):
+    __tablename__ = "bot_demo_items"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    player_id: Mapped[int] = mapped_column(Integer, index=True)
+    name: Mapped[str] = mapped_column(String(80))
+    rarity: Mapped[str] = mapped_column(String(24))
+    value: Mapped[int] = mapped_column(Integer)
+    state: Mapped[str] = mapped_column(String(16), default="inventory")
+
+
+class GameLog(Base):
+    __tablename__ = "bot_demo_history"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    player_id: Mapped[int] = mapped_column(Integer, index=True)
+    action: Mapped[str] = mapped_column(String(24))
+    details: Mapped[str] = mapped_column(String(240))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+
+
+Base.metadata.create_all(engine)
+
+CASE_PRICE = 100
+ITEMS = [
+    ("Common Sticker", "Обычный", 35, 55),
+    ("Rare Gift", "Редкий", 75, 28),
+    ("Epic Collectible", "Эпический", 180, 13),
+    ("Legendary Trophy", "Легендарный", 500, 4),
+]
+RARITY_ORDER = ["Обычный", "Редкий", "Эпический", "Легендарный"]
+
+
+def get_player(tg_user):
+    with Session.begin() as db:
+        player = db.scalar(select(Player).where(Player.telegram_id == tg_user.id))
+        if player is None:
+            player = Player(telegram_id=tg_user.id, username=tg_user.username, balance=1000)
+            db.add(player)
+            db.flush()
+        return player.id
+
+
+def home_keyboard():
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("🎁 Открыть кейс — 100 demo-очков", callback_data="case")],
+        [InlineKeyboardButton("⬆️ Апгрейд", callback_data="upgrade")],
+        [InlineKeyboardButton("🎒 Инвентарь", callback_data="inventory"),
+         InlineKeyboardButton("💰 Баланс", callback_data="balance")],
+    ])
+
+
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    get_player(update.effective_user)
+    await update.message.reply_text(
+        "🎰 KorGram — тестовый игровой режим.\n"
+        "На счёте 1 000 виртуальных demo-очков. Это не Stars, не деньги и не выводимый баланс.\n"
+        "Платежи и реальные NFT пока отключены.",
+        reply_markup=home_keyboard(),
+    )
+
+
+async def balance(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    pid = get_player(update.effective_user)
+    with Session() as db:
+        player = db.get(Player, pid)
+        value = player.balance
+    await update.message.reply_text(f"💰 Баланс: {value} demo-очков", reply_markup=home_keyboard())
+
+
+async def inventory(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    pid = get_player(update.effective_user)
+    with Session() as db:
+        items = db.scalars(select(Item).where(Item.player_id == pid, Item.state == "inventory").order_by(Item.id.desc())).all()
+        lines = [f"• {x.name} — {x.rarity} ({x.value} demo)" for x in items]
+    await update.message.reply_text("🎒 Инвентарь:\n" + ("\n".join(lines) if lines else "Пока пусто."), reply_markup=home_keyboard())
+
+
+async def buttons(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    query = update.callback_query
+    await query.answer()
+    pid = get_player(query.from_user)
+
+    if query.data == "balance":
+        with Session() as db:
+            player = db.get(Player, pid)
+            message = f"💰 Баланс: {player.balance} demo-очков"
+    elif query.data == "inventory":
+        with Session() as db:
+            items = db.scalars(select(Item).where(Item.player_id == pid, Item.state == "inventory").order_by(Item.id.desc())).all()
+            message = "🎒 Инвентарь:\n" + ("\n".join(f"• {x.name} — {x.rarity} ({x.value} demo)" for x in items) if items else "Пока пусто.")
+    elif query.data == "case":
+        with Session.begin() as db:
+            player = db.scalar(select(Player).where(Player.id == pid))
+            if player.balance < CASE_PRICE:
+                message = "Недостаточно demo-очков для кейса."
+            else:
+                player.balance -= CASE_PRICE
+                name, rarity, value, weight = random.choices(ITEMS, weights=[x[3] for x in ITEMS], k=1)[0]
+                db.add(Item(player_id=pid, name=name, rarity=rarity, value=value))
+                db.add(GameLog(player_id=pid, action="case", details=f"{name}; cost={CASE_PRICE}; value={value}"))
+                message = f"🎉 Выпало: {name}\nРедкость: {rarity}\nDemo-ценность: {value}\nСписано: {CASE_PRICE} demo-очков"
+    elif query.data == "upgrade":
+        with Session() as db:
+            items = db.scalars(select(Item).where(Item.player_id == pid, Item.state == "inventory").order_by(Item.id.asc())).all()
+            if not items:
+                message = "Для апгрейда сначала открой кейс."
+            else:
+                item = items[0]
+                idx = RARITY_ORDER.index(item.rarity)
+                if idx >= len(RARITY_ORDER) - 1:
+                    message = f"{item.name} уже максимальной редкости."
+                else:
+                    next_rarity = RARITY_ORDER[idx + 1]
+                    chance = 35
+                    message = f"Пробуем улучшить {item.name} → {next_rarity}.\nШанс: {chance}%\n"
+                    context.user_data["upgrade_item_id"] = item.id
+                    await query.edit_message_text(message, reply_markup=InlineKeyboardMarkup([
+                        [InlineKeyboardButton("Подтвердить апгрейд", callback_data="upgrade_confirm")],
+                        [InlineKeyboardButton("Отмена", callback_data="menu")],
+                    ]))
+                    return
+    elif query.data == "upgrade_confirm":
+        item_id = context.user_data.pop("upgrade_item_id", None)
+        with Session.begin() as db:
+            item = db.scalar(select(Item).where(Item.id == item_id, Item.player_id == pid, Item.state == "inventory")) if item_id else None
+            if item is None:
+                message = "Предмет не найден. Открой инвентарь и попробуй снова."
+            else:
+                idx = RARITY_ORDER.index(item.rarity)
+                if idx >= len(RARITY_ORDER) - 1:
+                    message = "У предмета уже максимальная редкость."
+                elif random.random() < 0.35:
+                    old = item.rarity
+                    item.rarity = RARITY_ORDER[idx + 1]
+                    item.value *= 2
+                    db.add(GameLog(player_id=pid, action="upgrade_win", details=f"{item.name}: {old}->{item.rarity}"))
+                    message = f"✨ Успех! {item.name} теперь {item.rarity}."
+                else:
+                    item.state = "burned"
+                    db.add(GameLog(player_id=pid, action="upgrade_loss", details=f"{item.name} lost"))
+                    message = f"💥 Неудача. {item.name} потерян в тестовой игре."
+    else:
+        message = "Главное меню"
+
+    await query.edit_message_text(message, reply_markup=home_keyboard())
+
+
+async def post_init(application: Application):
+    await application.bot.set_my_commands([
+        ("start", "Открыть казино KorGram"),
+        ("balance", "Проверить demo-баланс"),
+        ("inventory", "Посмотреть инвентарь"),
+    ])
+
+
+def main():
+    if not TOKEN:
+        raise RuntimeError("TELEGRAM_BOT_TOKEN is not configured")
+    app = Application.builder().token(TOKEN).post_init(post_init).build()
+    app.add_handler(CommandHandler("start", start))
+    app.add_handler(CommandHandler("balance", balance))
+    app.add_handler(CommandHandler("inventory", inventory))
+    app.add_handler(CallbackQueryHandler(buttons))
+    log.info("Starting KorGram demo bot polling")
+    app.run_polling(allowed_updates=Update.ALL_TYPES)
+
+
+if __name__ == "__main__":
+    main()
