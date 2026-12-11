@@ -1,0 +1,15 @@
+services:
+  - type: worker
+    name: korgram-telegram-bot
+    runtime: python
+    plan: starter
+    region: frankfurt
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && python -m app.bot_worker
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DATABASE_URL
+        value: sqlite:///./korgram-bot-demo.db
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
