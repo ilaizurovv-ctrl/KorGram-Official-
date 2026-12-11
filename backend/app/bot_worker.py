@@ -5,8 +5,8 @@ import os
 import random
 from datetime import datetime, timezone
 
-from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
-from telegram.ext import Application, CallbackQueryHandler, CommandHandler, ContextTypes
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup, LabeledPrice, Update
+from telegram.ext import Application, CallbackQueryHandler, CommandHandler, ContextTypes, MessageHandler, PreCheckoutQueryHandler, filters
 
 from sqlalchemy import BigInteger, DateTime, Integer, String, create_engine, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
@@ -63,6 +63,9 @@ class GameLog(Base):
 Base.metadata.create_all(engine)
 
 CASE_PRICE = 100
+# Disabled by default; enable only with a Telegram TEST bot/token.
+ENABLE_STARS_TEST = os.getenv("ENABLE_STARS_TEST", "false").lower() == "true"
+STARS_TEST_AMOUNT = 1  # XTR; test invoice only, grants no game credits.
 ITEMS = [
     ("Common Sticker", "Обычный", 35, 55),
     ("Rare Gift", "Редкий", 75, 28),
@@ -88,6 +91,7 @@ def home_keyboard():
         [InlineKeyboardButton("⬆️ Апгрейд", callback_data="upgrade")],
         [InlineKeyboardButton("🎒 Инвентарь", callback_data="inventory"),
          InlineKeyboardButton("💰 Баланс", callback_data="balance")],
+        [InlineKeyboardButton("⭐ Проверить оплату Stars (тест)", callback_data="stars_test")],
     ])
 
 
@@ -96,7 +100,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
         "🎰 KorGram — тестовый игровой режим.\n"
         "На счёте 1 000 виртуальных demo-очков. Это не Stars, не деньги и не выводимый баланс.\n"
-        "Платежи и реальные NFT пока отключены.",
+        "Платежи и реальные NFT пока отключены. Тестовый счёт Stars доступен только при отдельном включении.",
         reply_markup=home_keyboard(),
     )
 
@@ -117,6 +121,42 @@ async def inventory(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("🎒 Инвентарь:\n" + ("\n".join(lines) if lines else "Пока пусто."), reply_markup=home_keyboard())
 
 
+
+async def buy_stars_test(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Send a one-Star test invoice; deliberately grants no game credits."""
+    if not ENABLE_STARS_TEST:
+        await update.effective_message.reply_text("Тестовые платежи Stars сейчас выключены.")
+        return
+    await context.bot.send_invoice(
+        chat_id=update.effective_chat.id,
+        title="KorGram — проверка Stars",
+        description="Тестовый платёж для проверки выставления счёта и подтверждения. Игровые очки не начисляются.",
+        payload=f"korgram-stars-test:{update.effective_user.id}",
+        provider_token="",
+        currency="XTR",
+        prices=[LabeledPrice("Тестовый платёж", STARS_TEST_AMOUNT)],
+    )
+
+
+async def precheckout(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    query = update.pre_checkout_query
+    expected = f"korgram-stars-test:{query.from_user.id}"
+    if not ENABLE_STARS_TEST or query.invoice_payload != expected or query.currency != "XTR" or query.total_amount != STARS_TEST_AMOUNT:
+        await query.answer(ok=False, error_message="Счёт недействителен. Запроси новый тестовый счёт у бота.")
+        return
+    await query.answer(ok=True)
+
+
+async def successful_payment(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    payment = update.effective_message.successful_payment
+    log.info("Stars test payment confirmed: user_id=%s currency=%s amount=%s",
+             update.effective_user.id, payment.currency, payment.total_amount)
+    await update.effective_message.reply_text(
+        "✅ Telegram подтвердил тестовый платёж Stars.\n"
+        "Игровые очки не начислены, кейсы за этот платёж не открываются."
+    )
+
+
 async def buttons(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
@@ -130,6 +170,13 @@ async def buttons(update: Update, context: ContextTypes.DEFAULT_TYPE):
         with Session() as db:
             items = db.scalars(select(Item).where(Item.player_id == pid, Item.state == "inventory").order_by(Item.id.desc())).all()
             message = "🎒 Инвентарь:\n" + ("\n".join(f"• {x.name} — {x.rarity} ({x.value} demo)" for x in items) if items else "Пока пусто.")
+    elif query.data == "stars_test":
+        if not ENABLE_STARS_TEST:
+            message = "Тестовая оплата Stars выключена."
+        else:
+            await query.edit_message_text("Отправляю тестовый счёт Stars…")
+            await buy_stars_test(update, context)
+            return
     elif query.data == "case":
         with Session.begin() as db:
             player = db.scalar(select(Player).where(Player.id == pid))
@@ -202,6 +249,9 @@ def main():
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("balance", balance))
     app.add_handler(CommandHandler("inventory", inventory))
+    app.add_handler(CommandHandler("buytest", buy_stars_test))
+    app.add_handler(PreCheckoutQueryHandler(precheckout))
+    app.add_handler(MessageHandler(filters.SUCCESSFUL_PAYMENT, successful_payment))
     app.add_handler(CallbackQueryHandler(buttons))
     log.info("Starting KorGram demo bot polling")
     app.run_polling(allowed_updates=Update.ALL_TYPES)
