@@ -1,0 +1,29 @@
+name: Validate Telegram bot
+on:
+  push:
+    branches: [feature/nft-upgrade-miniapp]
+    paths:
+      - "backend/**"
+      - ".github/workflows/validate-bot.yml"
+  pull_request:
+    branches: [feature/nft-upgrade-miniapp]
+    paths:
+      - "backend/**"
+      - ".github/workflows/validate-bot.yml"
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r backend/requirements.txt
+      - name: Compile Python files
+        run: python -m compileall -q backend/app
+      - name: Import bot module without token
+        working-directory: backend
+        env:
+          DATABASE_URL: sqlite:///:memory:
+        run: python -c "import app.bot_worker; print('bot import OK')"
