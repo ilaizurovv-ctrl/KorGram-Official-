@@ -5,7 +5,7 @@ import os
 import random
 from datetime import datetime, timezone
 
-from telegram import InlineKeyboardButton, InlineKeyboardMarkup, LabeledPrice, Update
+from telegram import BotCommand, InlineKeyboardButton, InlineKeyboardMarkup, LabeledPrice, Update
 from telegram.ext import Application, CallbackQueryHandler, CommandHandler, ContextTypes, MessageHandler, PreCheckoutQueryHandler, filters
 
 from sqlalchemy import BigInteger, DateTime, Integer, String, create_engine, select
@@ -236,9 +236,9 @@ async def buttons(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 async def post_init(application: Application):
     await application.bot.set_my_commands([
-        ("start", "Открыть казино KorGram"),
-        ("balance", "Проверить demo-баланс"),
-        ("inventory", "Посмотреть инвентарь"),
+        BotCommand("start", "Открыть KorGram"),
+        BotCommand("balance", "Проверить demo-баланс"),
+        BotCommand("inventory", "Посмотреть инвентарь"),
     ])
 
 
