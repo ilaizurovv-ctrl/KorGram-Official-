@@ -69,6 +69,52 @@ footer{border-top:1px solid #e8cb7728;padding:22px 0 35px;color:#8fa89a;font-siz
 
 @media(min-width:700px){.grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:15px}.day{padding:13px 10px 15px}.art{height:106px}.gift{font-size:59px}}
 @media(max-width:390px){.grid{gap:8px}.day{padding:9px 6px 11px;border-radius:15px}.art{height:79px}.gift{font-size:44px}.day-name{font-size:10px}.day-kind{font-size:9px}}
+
+/* Icy New Year visual theme */
+:root{color-scheme:dark;--bg:#061522;--panel:#102b40;--gold:#d8f4ff;--cream:#f3fbff;--muted:#a9c7d9;--red:#7eb9d5;--green:#267da1}
+body{
+ background:
+  radial-gradient(ellipse at 50% -15%,#b5edff55 0,transparent 42%),
+  radial-gradient(ellipse at 8% 35%,#287ca955 0,transparent 34%),
+  radial-gradient(ellipse at 95% 55%,#6b8fc744 0,transparent 32%),
+  linear-gradient(160deg,#061522 0%,#0b263a 48%,#101d36 100%);
+}
+body:before{opacity:.26;background-image:radial-gradient(#e9faff 1px,transparent 1.5px),radial-gradient(#9bdcf5 1px,transparent 1.5px);background-size:47px 47px,83px 83px;background-position:0 0,23px 31px}
+body:after{content:"";position:fixed;inset:-100px 0 0;z-index:0;pointer-events:none;opacity:.22;background-image:radial-gradient(2px 2px at 20px 30px,#fff 99%,transparent),radial-gradient(1.5px 1.5px at 80px 120px,#d8f4ff 99%,transparent),radial-gradient(2px 2px at 150px 70px,#fff 99%,transparent),radial-gradient(1px 1px at 210px 180px,#b8eaff 99%,transparent);background-size:260px 230px;animation:snowDrift 18s linear infinite}
+@keyframes snowDrift{from{transform:translateY(-30px)}to{transform:translateY(120px)}}
+header{border-bottom-color:#b9eaff33}
+.brand span{color:#a8e7ff}
+.support{color:#d5f3ff}
+.eyebrow{color:#bcecff}
+h1 .shine{background:linear-gradient(100deg,#a8e8ff,#ffffff 42%,#9dc8ff 72%,#e8faff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.season{border-color:#9ddfff66;background:linear-gradient(120deg,#0d3046dd,#162d4add);color:#e2f8ff;box-shadow:inset 0 1px #ffffff18,0 8px 30px #0003}
+.stat{border-color:#a6e4ff40;background:linear-gradient(145deg,#dff7ff12,#6eb6df08);box-shadow:inset 0 1px #ffffff18}
+.stat strong{color:#c9f1ff}
+.calendar-head h2{color:#f0faff}
+.grid .day{
+ --accent:#a9e7ff;
+ border:1px solid color-mix(in srgb,var(--accent),transparent 40%);
+ background:linear-gradient(145deg,#183e55 0%,#102d43 54%,#172746 100%);
+ box-shadow:inset 0 1px #ffffff22,0 12px 32px #0005,0 0 18px #76cfff0c;
+}
+.day:before{background:radial-gradient(circle at 50% 5%,color-mix(in srgb,var(--accent),transparent 65%),transparent 68%)}
+.day:not(.locked):hover{border-color:#d9f6ff;box-shadow:0 15px 34px #0006,0 0 25px #9ee5ff30}
+.day-top{color:#d4edf8}.number{color:#d8f5ff}.status{color:#bad7e5}
+.art{background:radial-gradient(ellipse at 50% 70%,#9bdfff38,transparent 68%),linear-gradient(145deg,#e8faff12,#07182755);border-color:#b8eaff38}
+.art:after{background:linear-gradient(115deg,transparent 25%,#e5faff30 48%,transparent 68%)}
+.gift{background:radial-gradient(circle at 30% 22%,#ffffff72,transparent 42%),linear-gradient(145deg,#bcecff,#477fa8 58%,#172f53);border:1px solid #e8fbff9c;box-shadow:inset 0 2px 12px #ffffff8a,inset 0 -9px 16px #173a5d88,0 10px 22px #0009,0 0 20px #9bdfff22}
+.day-name{color:#f1fbff}.day-kind{color:#b6d2e1}
+.day.locked{opacity:.72}.day.opened{border-color:#c5f1ff;background:linear-gradient(145deg,#254a60,#18344a 70%);box-shadow:inset 0 1px #fff3,0 0 18px #8bdfff1c}
+.day.opened .status{color:#b9f4e3}
+.note,footer{color:#9dbbcd}
+footer{border-top-color:#a8e4ff30}
+.dialog{border-color:#bcecffaa;background:radial-gradient(circle at 50% 0,#39718e,#16364d 62%,#101f38);box-shadow:0 25px 90px #000c,0 0 35px #8edfff20}
+.dialog .eyebrow{color:#d4f4ff}.prize{color:#d6f5ff;text-shadow:0 0 22px #8cdbff66}.prize-label{color:#b9d9e8}
+.demo{border-color:#a8e6ff55;background:#0b2436;color:#c5e1ed}
+.close{background:#dff7ff18;color:#f5fcff}
+.sparkles i{background:var(--spark,#d9f5ff);box-shadow:0 0 14px currentColor}
+@media(prefers-reduced-motion:reduce){body:after{animation:none}}
+
 </style>
 </head>
 <body>
