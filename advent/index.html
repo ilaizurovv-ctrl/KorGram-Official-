@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09130f">
+<meta name="description" content="KorGram — праздничный NFT адвент-календарь. Открывай подарки с 12 декабря по 2 января.">
+<title>KorGram — Advent Calendar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#08120f;--panel:#10231b;--gold:#f2d17b;--cream:#fff6df;--muted:#a9bdb0;--red:#a92d43;--green:#1d6748}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#24563d 0,transparent 45%),radial-gradient(ellipse at 100% 30%,#501b2b55,transparent 35%),var(--bg);color:var(--cream);font-family:Manrope,system-ui,sans-serif;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;background-image:radial-gradient(#fff 1px,transparent 1px),radial-gradient(#f2d17b 1px,transparent 1px);background-size:61px 61px,103px 103px;background-position:0 0,35px 48px;z-index:0}
+main,header,footer{position:relative;z-index:1}.wrap{width:min(1080px,calc(100% - 32px));margin:auto}
+header{height:76px;border-bottom:1px solid #e8cb7730;display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:23px;font-weight:800;letter-spacing:-1px}.brand span{color:var(--gold)}.support{color:#e8d9b8;text-decoration:none;font-size:13px}
+.hero{text-align:center;padding:56px 0 30px}.eyebrow{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:800}
+h1{font-size:clamp(34px,6vw,62px);line-height:1.04;letter-spacing:-2.8px;margin:14px 0 12px}.shine{background:linear-gradient(90deg,#f6df9d,#fff7df 45%,#df9b79);-webkit-background-clip:text;background-clip:text;color:transparent}
+.subtitle{color:var(--muted);max-width:570px;margin:0 auto;font-size:15px;line-height:1.7}
+.season{display:inline-flex;align-items:center;gap:8px;margin-top:22px;border:1px solid #e5c76a55;background:#0b1c15bb;padding:9px 15px;border-radius:99px;color:#f5dfa4;font-size:12px}
+.stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:25px 0 4px}.stat{border:1px solid #e5c76a30;background:#ffffff08;border-radius:14px;padding:10px 16px;min-width:118px}.stat strong{display:block;color:var(--gold);font-size:17px}.stat small{color:var(--muted);font-size:10px;letter-spacing:.7px;text-transform:uppercase}
+.calendar{padding:24px 0 56px}.calendar-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:17px}.calendar-head h2{font-size:21px;margin:0}.calendar-head p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.day{--accent:#d9b86a;position:relative;min-width:0;overflow:hidden;border:1px solid color-mix(in srgb,var(--accent),transparent 52%);border-radius:19px;background:linear-gradient(145deg,#193a2b,#10231c 58%,#241923);padding:11px 10px 13px;text-align:center;box-shadow:0 12px 30px #0003;transition:transform .2s,border-color .2s,filter .2s}
+.day:not(.locked){cursor:pointer}.day:not(.locked):hover{transform:translateY(-4px);border-color:var(--accent);filter:brightness(1.12)}
+.day:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 5%,color-mix(in srgb,var(--accent),transparent 78%),transparent 65%);pointer-events:none}
+.day-top{display:flex;justify-content:space-between;align-items:center;position:relative;color:#e7d8b8;font-size:10px}.number{font-weight:800;color:var(--gold);font-size:12px}.status{font-size:10px;color:#b8c9bd}
+.art{height:92px;display:grid;place-items:center;position:relative;margin:4px 0}.art:before{content:"";position:absolute;width:76px;height:76px;border-radius:50%;background:radial-gradient(circle,var(--accent) 0%,transparent 68%);opacity:.16;filter:blur(8px)}
+.gift{font-size:52px;line-height:1;filter:drop-shadow(0 8px 8px #0008);transform:translateY(-1px);position:relative}
+.gift.small{font-size:47px}.day-name{font-weight:800;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}.day-kind{color:#afc2b5;font-size:10px;margin-top:3px;position:relative}
+.day.locked{filter:saturate(.58);opacity:.76}.day.locked .art{filter:grayscale(.25)}.lock{position:absolute;right:9px;bottom:9px;font-size:12px;opacity:.8}
+.day.opened{border-color:#e8cb77;background:linear-gradient(145deg,#3b3020,#1d3428 70%)}.day.opened .status{color:#a7e6bd}
+.note{text-align:center;color:#8fa89a;font-size:11px;line-height:1.6;margin:18px auto 0;max-width:640px}
+footer{border-top:1px solid #e8cb7728;padding:22px 0 35px;color:#8fa89a;font-size:11px;text-align:center}
+.modal{position:fixed;inset:0;z-index:10;display:none;place-items:center;padding:18px;background:#020906d9;backdrop-filter:blur(9px)}.modal.show{display:grid}
+.dialog{width:min(420px,100%);border:1px solid #e5c76a88;border-radius:25px;background:radial-gradient(circle at 50% 0,#315b3c,#10231b 65%);padding:26px;text-align:center;box-shadow:0 25px 90px #000b;position:relative}
+.close{position:absolute;right:13px;top:11px;border:0;background:#ffffff12;color:white;border-radius:50%;width:32px;height:32px;font-size:20px;cursor:pointer}
+.big-gift{font-size:82px;margin:12px 0 5px;filter:drop-shadow(0 12px 14px #0008)}.dialog h2{margin:7px 0;font-size:23px}.dialog p{color:var(--muted);font-size:13px;line-height:1.6}
+.prize{font-size:34px;color:var(--gold);font-weight:800;margin:14px 0 4px}.prize-label{font-size:10px;color:#d9c99f;letter-spacing:2px;text-transform:uppercase}
+.demo{border:1px solid #e5c76a44;background:#0a1a13;border-radius:12px;padding:10px;color:#c5d3c8;font-size:11px;margin-top:17px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:15px}.day{padding:13px 10px 15px}.art{height:106px}.gift{font-size:59px}}
+@media(max-width:390px){.grid{gap:8px}.day{padding:9px 6px 11px;border-radius:15px}.art{height:79px}.gift{font-size:44px}.day-name{font-size:10px}.day-kind{font-size:9px}}
+</style>
+</head>
+<body>
+<header class="wrap"><div class="brand">Kor<span>Gram</span> ✦</div><a class="support" href="https://t.me/korhoul" target="_blank" rel="noopener">Поддержка ↗</a></header>
+<main class="wrap">
+<section class="hero">
+<div class="eyebrow">✦ праздничная коллекция ✦</div>
+<h1><span class="shine">Advent Calendar</span><br>KorGram</h1>
+<p class="subtitle">22 дня сюрпризов. Открывай окошко каждый день и узнавай, какой коллекционный подарок приготовлен для тебя.</p>
+<div class="season">❄ 12 декабря 2026 — 2 января 2027 ❄</div>
+<div class="stats"><div class="stat"><strong>22</strong><small>подарка</small></div><div class="stat"><strong>100–2000 ⭐</strong><small>диапазон наград</small></div><div class="stat"><strong>00:00 МСК</strong><small>новое окошко</small></div></div>
+</section>
+<section class="calendar">
+<div class="calendar-head"><div><h2>Твоя праздничная коллекция</h2><p>Выбери доступное окошко</p></div><div class="eyebrow">2026 / 2027</div></div>
+<div class="grid" id="grid" aria-live="polite"></div>
+<p class="note">Каждое окошко становится доступно в 00:00 по московскому времени в указанную дату. Уже открытые дни сохраняются на этом устройстве.</p>
+</section>
+</main>
+<footer class="wrap">KorGram Advent Calendar · Сделано с ✦ к праздникам</footer>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="dialog"><button class="close" id="close" aria-label="Закрыть">×</button><div class="eyebrow">✦ твой сюрприз ✦</div><div class="big-gift" id="modalGift">🎁</div><h2 id="modalTitle">Подарок открыт!</h2><p id="modalText">Сегодня тебя ждёт праздничный сюрприз.</p><div class="prize" id="prize">⭐ 500</div><div class="prize-label">KorGram Stars · демо-награда</div><div class="demo">Это демонстрационный режим: звёзды пока не начисляются на Telegram-аккаунт. Для реальных выплат нужна серверная проверка пользователя и подключение Telegram-бота.</div></div></div>
+<script>
+const gifts=[
+["Plush Pepe","🧸","Плюшевый коллекционный"],["Durov’s Cap","🧢","Легендарный аксессуар"],["Precious Peach","🍑","Редкий фрукт"],["Signet Ring","💍","Ювелирная серия"],["Scared Cat","🐱","Милый коллекционный"],["Perfume Bottle","🧴","Ароматная серия"],["Toy Bear","🐻","Праздничная игрушка"],["Diamond","💎","Кристальная редкость"],["Lucky Clover","🍀","Символ удачи"],["Golden Star","🌟","Золотая серия"],["Love Candle","🕯️","Тёплый сюрприз"],["Berry Box","🍓","Сладкая коллекция"],["Winter Wreath","🎄","Новогодний выпуск"],["Snow Globe","🔮","Зимняя магия"],["Royal Bow","🎀","Праздничный аксессуар"],["Magic Potion","🧪","Таинственная серия"],["Crystal Heart","💖","Особенная редкость"],["Golden Trophy","🏆","Премиальный подарок"],["Party Sparkler","🎇","Праздничный огонь"],["Moon Pendant","🌙","Ночная коллекция"],["Ruby Gift","🎁","Рубиновый сюрприз"],["New Year Crown","👑","Финальный подарок"]
+];
+const colors=["#e9c66e","#9bd6c0","#d88b9b","#b9a2ed","#e3a16d","#8fc9df"];
+const grid=document.getElementById("grid"),modal=document.getElementById("modal");
+const pad=n=>String(n).padStart(2,"0");
+const dayDate=i=>new Date(Date.UTC(i<20?2026:2027,i<20?11:0,i<20?12+i:1+(i-20),-3,0,0)); // midnight Moscow = 21:00 UTC previous day
+function moscowNow(){return new Date(new Date().toLocaleString("en-US",{timeZone:"Europe/Moscow"}))}
+function available(i){const d=i<20?new Date(2026,11,12+i,0,0,0):new Date(2027,0,2+(i-21),0,0,0);return moscowNow()>=d}
+function key(i){return "korgram-advent-2026-"+i}
+function opened(i){try{return localStorage.getItem(key(i))==="1"}catch(e){return false}}
+function draw(){
+ grid.innerHTML="";
+ gifts.forEach((g,i)=>{
+  const d=i<20?12+i:i===20?1:2,month=i<20?"дек":"янв",dateText=d+" "+month;
+  const isReady=available(i),isOpened=opened(i);
+  const el=document.createElement("button");el.type="button";el.className="day"+(!isReady?" locked":"")+(isOpened?" opened":"");el.style.setProperty("--accent",colors[i%colors.length]);el.disabled=!isReady||isOpened;
+  el.innerHTML='<div class="day-top"><span class="number">'+dateText+'</span><span class="status">'+(isOpened?"✓ открыто":isReady?"доступно":"скоро")+'</span></div><div class="art"><span class="gift">'+g[1]+'</span></div><div class="day-name">'+g[0]+'</div><div class="day-kind">'+g[2]+'</div>'+(!isReady?'<span class="lock">🔒</span>':"");
+  if(isReady&&!isOpened)el.addEventListener("click",()=>openGift(i));grid.appendChild(el);
+ });
+}
+function openGift(i){
+ if(!available(i)||opened(i))return;
+ const amount=Math.floor(Math.random()*191)+10; // 10..200 inclusive, scaled to 100..2000
+ const prize=Math.round(amount*10);
+ try{localStorage.setItem(key(i),"1")}catch(e){}
+ document.getElementById("modalGift").textContent=gifts[i][1];
+ document.getElementById("modalTitle").textContent=gifts[i][0];
+ document.getElementById("modalText").textContent="Ты открыл подарок за "+(i<20?12+i:(i===20?1:2))+" "+(i<20?"декабря":"января")+".";
+ document.getElementById("prize").textContent="⭐ "+prize;
+ modal.classList.add("show");draw();
+}
+function closeModal(){modal.classList.remove("show")}
+document.getElementById("close").addEventListener("click",closeModal);
+modal.addEventListener("click",e=>{if(e.target===modal)closeModal()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+draw();setInterval(draw,30000);
+</script>
+</body></html>
